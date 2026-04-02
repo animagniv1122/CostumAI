@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles } from "lucide-react";
+
+const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") || "";
 
 export function SplashScreen() {
   const [show, setShow] = useState(() => {
@@ -38,10 +39,12 @@ export function SplashScreen() {
             transition={{ duration: 1, ease: "easeOut", delay: 0.2 }}
             className="relative z-10 flex flex-col items-center"
           >
-            <h1 className="text-5xl md:text-7xl font-display font-light tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-primary/80 via-primary to-white flex items-center justify-center gap-4">
-              <Sparkles className="w-12 h-12 text-primary" />
-              CostumAI
-            </h1>
+            <div className="flex items-center justify-center gap-5">
+              <img src={`${BASE_URL}/logo.svg`} alt="CostumAI logo" className="w-14 h-14 md:w-18 md:h-18" />
+              <h1 className="text-5xl md:text-7xl font-display font-light tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-primary/80 via-primary to-white">
+                CostumAI
+              </h1>
+            </div>
             <motion.p 
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}

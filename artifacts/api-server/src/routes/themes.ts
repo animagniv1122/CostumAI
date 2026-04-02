@@ -46,7 +46,7 @@ The JSON must match this exact structure:
   "fontFamily": "optional CSS font-family or empty string",
   "pixelated": false,
   "overlayCSS": "optional extra CSS rules as a single string, or empty string",
-  "imageKeyword": "2-3 comma-separated English keywords for Unsplash image search (e.g. 'ocean pirate ship', 'minecraft forest', 'galaxy stars nebula', 'cyberpunk neon city')",
+  "imageKeyword": "A vivid descriptive prompt for AI image generation of the theme's world (e.g. 'underwater pirate ship ocean Bikini Bottom', 'Minecraft forest biome blocky landscape', 'cyberpunk neon city rain night', 'outer space galaxy nebula stars')",
   "createdAt": "ISO timestamp"
 }
 
@@ -94,8 +94,10 @@ router.post("/theme/generate", async (req, res) => {
     theme.createdAt = new Date().toISOString();
 
     if (theme.imageKeyword) {
-      const encoded = encodeURIComponent(theme.imageKeyword.trim());
-      theme.imageUrl = `https://source.unsplash.com/1920x1080/?${encoded}`;
+      const seed = Math.floor(Math.random() * 999999);
+      const prompt = `${theme.imageKeyword.trim()}, cinematic, atmospheric, moody, wide establishing shot, beautiful lighting, high detail`;
+      const encoded = encodeURIComponent(prompt);
+      theme.imageUrl = `https://image.pollinations.ai/prompt/${encoded}?width=1920&height=1080&nologo=true&seed=${seed}`;
     }
 
     themesStore[theme.id] = theme;
