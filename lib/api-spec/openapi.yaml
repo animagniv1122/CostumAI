@@ -212,6 +212,12 @@ components:
         overlayCSS:
           type: string
           description: "Additional raw CSS to inject"
+        imageUrl:
+          type: string
+          description: "URL of a background image for this theme"
+        imageKeyword:
+          type: string
+          description: "Keyword used to search for the background image"
         createdAt:
           type: string
       required:

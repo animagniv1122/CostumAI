@@ -73,6 +73,14 @@ export const GenerateThemeResponse = zod.object({
   fontFamily: zod.string().optional().describe("CSS font-family value"),
   pixelated: zod.boolean().describe("Whether to apply pixel\/blocky style"),
   overlayCSS: zod.string().optional().describe("Additional raw CSS to inject"),
+  imageUrl: zod
+    .string()
+    .optional()
+    .describe("URL of a background image for this theme"),
+  imageKeyword: zod
+    .string()
+    .optional()
+    .describe("Keyword used to search for the background image"),
   createdAt: zod.string().optional(),
 });
 
@@ -102,6 +110,14 @@ export const GetThemesResponseItem = zod.object({
   fontFamily: zod.string().optional().describe("CSS font-family value"),
   pixelated: zod.boolean().describe("Whether to apply pixel\/blocky style"),
   overlayCSS: zod.string().optional().describe("Additional raw CSS to inject"),
+  imageUrl: zod
+    .string()
+    .optional()
+    .describe("URL of a background image for this theme"),
+  imageKeyword: zod
+    .string()
+    .optional()
+    .describe("Keyword used to search for the background image"),
   createdAt: zod.string().optional(),
 });
 export const GetThemesResponse = zod.array(GetThemesResponseItem);
@@ -132,6 +148,14 @@ export const SaveThemeBody = zod.object({
   fontFamily: zod.string().optional().describe("CSS font-family value"),
   pixelated: zod.boolean().describe("Whether to apply pixel\/blocky style"),
   overlayCSS: zod.string().optional().describe("Additional raw CSS to inject"),
+  imageUrl: zod
+    .string()
+    .optional()
+    .describe("URL of a background image for this theme"),
+  imageKeyword: zod
+    .string()
+    .optional()
+    .describe("Keyword used to search for the background image"),
   createdAt: zod.string().optional(),
 });
 
@@ -158,6 +182,14 @@ export const SaveThemeResponse = zod.object({
   fontFamily: zod.string().optional().describe("CSS font-family value"),
   pixelated: zod.boolean().describe("Whether to apply pixel\/blocky style"),
   overlayCSS: zod.string().optional().describe("Additional raw CSS to inject"),
+  imageUrl: zod
+    .string()
+    .optional()
+    .describe("URL of a background image for this theme"),
+  imageKeyword: zod
+    .string()
+    .optional()
+    .describe("Keyword used to search for the background image"),
   createdAt: zod.string().optional(),
 });
 

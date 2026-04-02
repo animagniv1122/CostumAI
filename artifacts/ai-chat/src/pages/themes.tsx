@@ -90,12 +90,14 @@ export default function Themes() {
                     <div 
                       className="h-32 w-full relative flex items-center justify-center overflow-hidden"
                       style={{ 
-                        background: theme.backgroundCSS, 
+                        background: theme.imageUrl
+                          ? `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.65)), url('${theme.imageUrl}') center/cover`
+                          : theme.backgroundCSS, 
                         color: theme.textColor,
                         fontFamily: theme.fontFamily || 'inherit'
                       }}
                     >
-                      <div className="absolute inset-0 bg-black/20" />
+                      <div className="absolute inset-0 bg-black/10" />
                       <h3 className="text-xl font-bold relative z-10 text-center px-4 mix-blend-difference">{theme.name}</h3>
                       {theme.decorations && theme.decorations.length > 0 && (
                         <div className="absolute inset-0 pointer-events-none opacity-50 flex items-center justify-around">

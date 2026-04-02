@@ -22,6 +22,8 @@ interface Theme {
   fontFamily?: string;
   pixelated: boolean;
   overlayCSS?: string;
+  imageUrl?: string;
+  imageKeyword?: string;
   createdAt: string;
 }
 
@@ -44,17 +46,22 @@ The JSON must match this exact structure:
   "fontFamily": "optional CSS font-family or empty string",
   "pixelated": false,
   "overlayCSS": "optional extra CSS rules as a single string, or empty string",
+  "imageKeyword": "2-3 comma-separated English keywords for Unsplash image search (e.g. 'ocean pirate ship', 'minecraft forest', 'galaxy stars nebula', 'cyberpunk neon city')",
   "createdAt": "ISO timestamp"
 }
 
 Guidelines:
-- For pirate/One Piece themes: use ocean blues (#0a2540, #0e4d6e), gold accents (#D4A017), decorations like ["⚓","☠","🏴‍☠️","⚔","🌊","🗺","🔱"]
-- For Minecraft themes: use earthy greens/browns (#2d5a1b, #5c4033), pixelated feel, pixelated:true, decorations like ["⛏","🗡","🏹","🧱","💎","🌲","⚔"]
-- For space themes: dark blues/purples, star decorations ["★","✦","⭐","🚀","🛸","🌌","✨"]
+- For pirate/One Piece themes: use ocean blues (#0a2540, #0e4d6e), gold accents (#D4A017), decorations like ["⚓","☠","🏴‍☠️","⚔","🌊","🗺","🔱"], imageKeyword: "ocean pirate ship dark"
+- For Minecraft themes: use earthy greens/browns (#2d5a1b, #5c4033), pixelated feel, pixelated:true, decorations like ["⛏","🗡","🏹","🧱","💎","🌲","⚔"], imageKeyword: "minecraft forest landscape"
+- For space themes: dark blues/purples, star decorations ["★","✦","⭐","🚀","🛸","🌌","✨"], imageKeyword: "galaxy nebula stars dark"
+- For nature themes: imageKeyword: "forest mountains nature dark"
+- For cyberpunk themes: imageKeyword: "cyberpunk neon city night"
+- For fantasy themes: imageKeyword: "fantasy castle magic dark"
 - Always make backgrounds dark and moody
 - Make decorations thematic and fun (5-8 symbols)
 - overlayCSS can include @keyframes animations or special effects
-- For pixelated themes, use: "font-family: 'Courier New', monospace" and pixelated:true`;
+- For pixelated themes, use: "font-family: 'Courier New', monospace" and pixelated:true
+- imageKeyword must be relevant, vivid, and in English`;
 
 router.post("/theme/generate", async (req, res) => {
   try {
@@ -85,6 +92,11 @@ router.post("/theme/generate", async (req, res) => {
     const theme: Theme = JSON.parse(jsonMatch[0]);
     theme.id = randomUUID();
     theme.createdAt = new Date().toISOString();
+
+    if (theme.imageKeyword) {
+      const encoded = encodeURIComponent(theme.imageKeyword.trim());
+      theme.imageUrl = `https://source.unsplash.com/1920x1080/?${encoded}`;
+    }
 
     themesStore[theme.id] = theme;
 

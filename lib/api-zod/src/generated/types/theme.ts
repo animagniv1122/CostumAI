@@ -32,5 +32,9 @@ export interface Theme {
   pixelated: boolean;
   /** Additional raw CSS to inject */
   overlayCSS?: string;
+  /** URL of a background image for this theme */
+  imageUrl?: string;
+  /** Keyword used to search for the background image */
+  imageKeyword?: string;
   createdAt?: string;
 }

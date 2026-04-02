@@ -13,18 +13,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [currentTheme, setCurrentTheme] = useState<Theme | null>(null);
 
   useEffect(() => {
-    // Remove old injected styles/decorations
     const existingStyle = document.getElementById("costumai-theme-style");
-    if (existingStyle) {
-      existingStyle.remove();
-    }
+    if (existingStyle) existingStyle.remove();
     const existingDecorations = document.getElementById("costumai-decorations");
-    if (existingDecorations) {
-      existingDecorations.remove();
-    }
+    if (existingDecorations) existingDecorations.remove();
 
     if (!currentTheme) {
-      // Default theme adjustments if needed
       document.body.style.background = "";
       document.body.style.color = "";
       document.body.style.imageRendering = "";
@@ -32,7 +26,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    // Inject new theme styles
+    const backgroundValue = currentTheme.imageUrl
+      ? `linear-gradient(rgba(0,0,0,0.72), rgba(0,0,0,0.82)), url('${currentTheme.imageUrl}') center/cover fixed`
+      : currentTheme.backgroundCSS;
+
     const styleEl = document.createElement("style");
     styleEl.id = "costumai-theme-style";
     styleEl.innerHTML = `
@@ -44,10 +41,33 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         --ai-msg-bg: ${currentTheme.aiBubbleColor};
       }
       body {
-        background: ${currentTheme.backgroundCSS} !important;
+        background: ${backgroundValue} !important;
+        background-attachment: fixed !important;
         color: ${currentTheme.textColor} !important;
         ${currentTheme.pixelated ? "image-rendering: pixelated !important;" : ""}
         ${currentTheme.fontFamily ? `font-family: ${currentTheme.fontFamily} !important;` : ""}
+      }
+      .theme-user-msg {
+        background: ${currentTheme.userMessageColor} !important;
+        border-color: ${currentTheme.primaryColor}40 !important;
+      }
+      .theme-ai-msg {
+        background: ${currentTheme.aiBubbleColor} !important;
+      }
+      .theme-input-border {
+        border-color: ${currentTheme.inputBorderColor}60 !important;
+      }
+      .decoration-float {
+        position: absolute;
+        animation: floatDec 6s ease-in-out infinite;
+        opacity: 0.25;
+        user-select: none;
+        pointer-events: none;
+        font-size: 2rem;
+      }
+      @keyframes floatDec {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-18px) rotate(8deg); }
       }
       ${currentTheme.overlayCSS || ""}
     `;
@@ -57,24 +77,20 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       document.body.style.fontFamily = "monospace";
     }
 
-    // Add decorations
     if (currentTheme.decorations && currentTheme.decorations.length > 0) {
       const container = document.createElement("div");
       container.id = "costumai-decorations";
-      container.style.position = "fixed";
-      container.style.inset = "0";
-      container.style.pointerEvents = "none";
-      container.style.zIndex = "0";
-      container.style.overflow = "hidden";
+      container.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;";
 
-      currentTheme.decorations.forEach((dec, i) => {
+      currentTheme.decorations.forEach((dec) => {
         const el = document.createElement("div");
         el.className = "decoration-float";
         el.textContent = dec;
         el.style.left = `${Math.random() * 90 + 5}vw`;
         el.style.top = `${Math.random() * 90 + 5}vh`;
-        el.style.animationDelay = `${Math.random() * 2}s`;
-        el.style.fontSize = `${Math.random() * 2 + 1.5}rem`;
+        el.style.animationDelay = `${Math.random() * 3}s`;
+        el.style.animationDuration = `${Math.random() * 3 + 4}s`;
+        el.style.fontSize = `${Math.random() * 1.5 + 1.5}rem`;
         container.appendChild(el);
       });
       document.body.appendChild(container);
