@@ -14,3 +14,27 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Send a message to the Groq AI and receive a response
+ * @summary Send message to AI
+ */
+export const sendMessageBodyModelDefault = `llama-3.3-70b-versatile`;
+
+export const SendMessageBody = zod.object({
+  messages: zod.array(
+    zod.object({
+      role: zod.enum(["user", "assistant", "system"]),
+      content: zod.string(),
+    }),
+  ),
+  model: zod.string().default(sendMessageBodyModelDefault),
+});
+
+export const SendMessageResponse = zod.object({
+  message: zod.object({
+    role: zod.enum(["user", "assistant", "system"]),
+    content: zod.string(),
+  }),
+  model: zod.string(),
+});
