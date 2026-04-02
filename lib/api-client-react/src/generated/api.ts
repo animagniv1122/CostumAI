@@ -20,7 +20,10 @@ import type {
   ChatRequest,
   ChatResponse,
   ErrorResponse,
+  GenerateThemeRequest,
   HealthStatus,
+  SuccessResponse,
+  Theme,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -33,7 +36,6 @@ type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const getHealthCheckUrl = () => {
@@ -109,7 +111,6 @@ export function useHealthCheck<
 }
 
 /**
- * Send a message to the Groq AI and receive a response
  * @summary Send message to AI
  */
 export const getSendMessageUrl = () => {
@@ -193,4 +194,325 @@ export const useSendMessage = <
   TContext
 > => {
   return useMutation(getSendMessageMutationOptions(options));
+};
+
+/**
+ * @summary Generate a theme from a description using AI
+ */
+export const getGenerateThemeUrl = () => {
+  return `/api/theme/generate`;
+};
+
+export const generateTheme = async (
+  generateThemeRequest: GenerateThemeRequest,
+  options?: RequestInit,
+): Promise<Theme> => {
+  return customFetch<Theme>(getGenerateThemeUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(generateThemeRequest),
+  });
+};
+
+export const getGenerateThemeMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateTheme>>,
+    TError,
+    { data: BodyType<GenerateThemeRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof generateTheme>>,
+  TError,
+  { data: BodyType<GenerateThemeRequest> },
+  TContext
+> => {
+  const mutationKey = ["generateTheme"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof generateTheme>>,
+    { data: BodyType<GenerateThemeRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return generateTheme(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GenerateThemeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof generateTheme>>
+>;
+export type GenerateThemeMutationBody = BodyType<GenerateThemeRequest>;
+export type GenerateThemeMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Generate a theme from a description using AI
+ */
+export const useGenerateTheme = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateTheme>>,
+    TError,
+    { data: BodyType<GenerateThemeRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof generateTheme>>,
+  TError,
+  { data: BodyType<GenerateThemeRequest> },
+  TContext
+> => {
+  return useMutation(getGenerateThemeMutationOptions(options));
+};
+
+/**
+ * @summary Get all saved themes
+ */
+export const getGetThemesUrl = () => {
+  return `/api/themes`;
+};
+
+export const getThemes = async (options?: RequestInit): Promise<Theme[]> => {
+  return customFetch<Theme[]>(getGetThemesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetThemesQueryKey = () => {
+  return [`/api/themes`] as const;
+};
+
+export const getGetThemesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getThemes>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getThemes>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetThemesQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getThemes>>> = ({
+    signal,
+  }) => getThemes({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getThemes>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetThemesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getThemes>>
+>;
+export type GetThemesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get all saved themes
+ */
+
+export function useGetThemes<
+  TData = Awaited<ReturnType<typeof getThemes>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getThemes>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetThemesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Save a theme
+ */
+export const getSaveThemeUrl = () => {
+  return `/api/themes`;
+};
+
+export const saveTheme = async (
+  theme: Theme,
+  options?: RequestInit,
+): Promise<Theme> => {
+  return customFetch<Theme>(getSaveThemeUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(theme),
+  });
+};
+
+export const getSaveThemeMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveTheme>>,
+    TError,
+    { data: BodyType<Theme> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof saveTheme>>,
+  TError,
+  { data: BodyType<Theme> },
+  TContext
+> => {
+  const mutationKey = ["saveTheme"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof saveTheme>>,
+    { data: BodyType<Theme> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return saveTheme(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SaveThemeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof saveTheme>>
+>;
+export type SaveThemeMutationBody = BodyType<Theme>;
+export type SaveThemeMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Save a theme
+ */
+export const useSaveTheme = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveTheme>>,
+    TError,
+    { data: BodyType<Theme> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof saveTheme>>,
+  TError,
+  { data: BodyType<Theme> },
+  TContext
+> => {
+  return useMutation(getSaveThemeMutationOptions(options));
+};
+
+/**
+ * @summary Delete a theme
+ */
+export const getDeleteThemeUrl = (id: string) => {
+  return `/api/themes/${id}`;
+};
+
+export const deleteTheme = async (
+  id: string,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getDeleteThemeUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteThemeMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteTheme>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteTheme>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ["deleteTheme"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteTheme>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteTheme(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteThemeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteTheme>>
+>;
+
+export type DeleteThemeMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a theme
+ */
+export const useDeleteTheme = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteTheme>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteTheme>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getDeleteThemeMutationOptions(options));
 };

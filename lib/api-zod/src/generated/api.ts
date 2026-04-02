@@ -8,7 +8,6 @@
 import * as zod from "zod";
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -16,7 +15,6 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
- * Send a message to the Groq AI and receive a response
  * @summary Send message to AI
  */
 export const sendMessageBodyModelDefault = `llama-3.3-70b-versatile`;
@@ -37,4 +35,139 @@ export const SendMessageResponse = zod.object({
     content: zod.string(),
   }),
   model: zod.string(),
+  themeCommand: zod
+    .boolean()
+    .optional()
+    .describe("True if AI detected and processed a theme change command"),
+});
+
+/**
+ * @summary Generate a theme from a description using AI
+ */
+export const GenerateThemeBody = zod.object({
+  description: zod
+    .string()
+    .describe("Natural language description of the desired theme"),
+});
+
+export const GenerateThemeResponse = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  description: zod.string().optional(),
+  backgroundCSS: zod
+    .string()
+    .describe("CSS background value (gradient, solid color, etc.)"),
+  primaryColor: zod
+    .string()
+    .describe("Main accent color in CSS format (hex, hsl, etc.)"),
+  inputBorderColor: zod.string().describe("Color for input box border\/glow"),
+  inputGlowColor: zod.string().describe("CSS box-shadow glow color for input"),
+  userMessageColor: zod.string().describe("Background color for user messages"),
+  aiBubbleColor: zod
+    .string()
+    .describe("Background color for AI message bubbles"),
+  textColor: zod.string().describe("Primary text color"),
+  decorations: zod
+    .array(zod.string())
+    .describe("Unicode symbols\/characters to display as floating decorations"),
+  fontFamily: zod.string().optional().describe("CSS font-family value"),
+  pixelated: zod.boolean().describe("Whether to apply pixel\/blocky style"),
+  overlayCSS: zod.string().optional().describe("Additional raw CSS to inject"),
+  createdAt: zod.string().optional(),
+});
+
+/**
+ * @summary Get all saved themes
+ */
+export const GetThemesResponseItem = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  description: zod.string().optional(),
+  backgroundCSS: zod
+    .string()
+    .describe("CSS background value (gradient, solid color, etc.)"),
+  primaryColor: zod
+    .string()
+    .describe("Main accent color in CSS format (hex, hsl, etc.)"),
+  inputBorderColor: zod.string().describe("Color for input box border\/glow"),
+  inputGlowColor: zod.string().describe("CSS box-shadow glow color for input"),
+  userMessageColor: zod.string().describe("Background color for user messages"),
+  aiBubbleColor: zod
+    .string()
+    .describe("Background color for AI message bubbles"),
+  textColor: zod.string().describe("Primary text color"),
+  decorations: zod
+    .array(zod.string())
+    .describe("Unicode symbols\/characters to display as floating decorations"),
+  fontFamily: zod.string().optional().describe("CSS font-family value"),
+  pixelated: zod.boolean().describe("Whether to apply pixel\/blocky style"),
+  overlayCSS: zod.string().optional().describe("Additional raw CSS to inject"),
+  createdAt: zod.string().optional(),
+});
+export const GetThemesResponse = zod.array(GetThemesResponseItem);
+
+/**
+ * @summary Save a theme
+ */
+export const SaveThemeBody = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  description: zod.string().optional(),
+  backgroundCSS: zod
+    .string()
+    .describe("CSS background value (gradient, solid color, etc.)"),
+  primaryColor: zod
+    .string()
+    .describe("Main accent color in CSS format (hex, hsl, etc.)"),
+  inputBorderColor: zod.string().describe("Color for input box border\/glow"),
+  inputGlowColor: zod.string().describe("CSS box-shadow glow color for input"),
+  userMessageColor: zod.string().describe("Background color for user messages"),
+  aiBubbleColor: zod
+    .string()
+    .describe("Background color for AI message bubbles"),
+  textColor: zod.string().describe("Primary text color"),
+  decorations: zod
+    .array(zod.string())
+    .describe("Unicode symbols\/characters to display as floating decorations"),
+  fontFamily: zod.string().optional().describe("CSS font-family value"),
+  pixelated: zod.boolean().describe("Whether to apply pixel\/blocky style"),
+  overlayCSS: zod.string().optional().describe("Additional raw CSS to inject"),
+  createdAt: zod.string().optional(),
+});
+
+export const SaveThemeResponse = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  description: zod.string().optional(),
+  backgroundCSS: zod
+    .string()
+    .describe("CSS background value (gradient, solid color, etc.)"),
+  primaryColor: zod
+    .string()
+    .describe("Main accent color in CSS format (hex, hsl, etc.)"),
+  inputBorderColor: zod.string().describe("Color for input box border\/glow"),
+  inputGlowColor: zod.string().describe("CSS box-shadow glow color for input"),
+  userMessageColor: zod.string().describe("Background color for user messages"),
+  aiBubbleColor: zod
+    .string()
+    .describe("Background color for AI message bubbles"),
+  textColor: zod.string().describe("Primary text color"),
+  decorations: zod
+    .array(zod.string())
+    .describe("Unicode symbols\/characters to display as floating decorations"),
+  fontFamily: zod.string().optional().describe("CSS font-family value"),
+  pixelated: zod.boolean().describe("Whether to apply pixel\/blocky style"),
+  overlayCSS: zod.string().optional().describe("Additional raw CSS to inject"),
+  createdAt: zod.string().optional(),
+});
+
+/**
+ * @summary Delete a theme
+ */
+export const DeleteThemeParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const DeleteThemeResponse = zod.object({
+  success: zod.boolean(),
 });

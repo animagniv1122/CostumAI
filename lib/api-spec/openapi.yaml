@@ -1,6 +1,5 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
   description: API specification
@@ -12,13 +11,14 @@ tags:
     description: Health operations
   - name: chat
     description: AI chat operations
+  - name: themes
+    description: Theme management operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -31,7 +31,6 @@ paths:
       operationId: sendMessage
       tags: [chat]
       summary: Send message to AI
-      description: Send a message to the Groq AI and receive a response
       requestBody:
         required: true
         content:
@@ -51,6 +50,79 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /theme/generate:
+    post:
+      operationId: generateTheme
+      tags: [themes]
+      summary: Generate a theme from a description using AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateThemeRequest"
+      responses:
+        "200":
+          description: Generated theme
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Theme"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /themes:
+    get:
+      operationId: getThemes
+      tags: [themes]
+      summary: Get all saved themes
+      responses:
+        "200":
+          description: List of themes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Theme"
+    post:
+      operationId: saveTheme
+      tags: [themes]
+      summary: Save a theme
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Theme"
+      responses:
+        "200":
+          description: Saved theme
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Theme"
+  /themes/{id}:
+    delete:
+      operationId: deleteTheme
+      tags: [themes]
+      summary: Delete a theme
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
 components:
   schemas:
     HealthStatus:
@@ -90,9 +162,78 @@ components:
           $ref: "#/components/schemas/ChatMessage"
         model:
           type: string
+        themeCommand:
+          type: boolean
+          description: "True if AI detected and processed a theme change command"
       required:
         - message
         - model
+    Theme:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        backgroundCSS:
+          type: string
+          description: "CSS background value (gradient, solid color, etc.)"
+        primaryColor:
+          type: string
+          description: "Main accent color in CSS format (hex, hsl, etc.)"
+        inputBorderColor:
+          type: string
+          description: "Color for input box border/glow"
+        inputGlowColor:
+          type: string
+          description: "CSS box-shadow glow color for input"
+        userMessageColor:
+          type: string
+          description: "Background color for user messages"
+        aiBubbleColor:
+          type: string
+          description: "Background color for AI message bubbles"
+        textColor:
+          type: string
+          description: "Primary text color"
+        decorations:
+          type: array
+          items:
+            type: string
+          description: "Unicode symbols/characters to display as floating decorations"
+        fontFamily:
+          type: string
+          description: "CSS font-family value"
+        pixelated:
+          type: boolean
+          description: "Whether to apply pixel/blocky style"
+        overlayCSS:
+          type: string
+          description: "Additional raw CSS to inject"
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - backgroundCSS
+        - primaryColor
+        - inputBorderColor
+        - inputGlowColor
+        - userMessageColor
+        - aiBubbleColor
+        - textColor
+        - decorations
+        - pixelated
+    GenerateThemeRequest:
+      type: object
+      properties:
+        description:
+          type: string
+          description: "Natural language description of the desired theme"
+      required:
+        - description
     ErrorResponse:
       type: object
       properties:
@@ -100,3 +241,10 @@ components:
           type: string
       required:
         - error
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+      required:
+        - success

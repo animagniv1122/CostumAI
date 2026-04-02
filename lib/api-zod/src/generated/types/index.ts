@@ -11,4 +11,7 @@ export * from "./chatMessageRole";
 export * from "./chatRequest";
 export * from "./chatResponse";
 export * from "./errorResponse";
+export * from "./generateThemeRequest";
 export * from "./healthStatus";
+export * from "./successResponse";
+export * from "./theme";

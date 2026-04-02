@@ -10,4 +10,6 @@ import type { ChatMessage } from "./chatMessage";
 export interface ChatResponse {
   message: ChatMessage;
   model: string;
+  /** True if AI detected and processed a theme change command */
+  themeCommand?: boolean;
 }

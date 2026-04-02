@@ -31,8 +31,48 @@ export interface ChatRequest {
 export interface ChatResponse {
   message: ChatMessage;
   model: string;
+  /** True if AI detected and processed a theme change command */
+  themeCommand?: boolean;
+}
+
+export interface Theme {
+  id: string;
+  name: string;
+  description?: string;
+  /** CSS background value (gradient, solid color, etc.) */
+  backgroundCSS: string;
+  /** Main accent color in CSS format (hex, hsl, etc.) */
+  primaryColor: string;
+  /** Color for input box border/glow */
+  inputBorderColor: string;
+  /** CSS box-shadow glow color for input */
+  inputGlowColor: string;
+  /** Background color for user messages */
+  userMessageColor: string;
+  /** Background color for AI message bubbles */
+  aiBubbleColor: string;
+  /** Primary text color */
+  textColor: string;
+  /** Unicode symbols/characters to display as floating decorations */
+  decorations: string[];
+  /** CSS font-family value */
+  fontFamily?: string;
+  /** Whether to apply pixel/blocky style */
+  pixelated: boolean;
+  /** Additional raw CSS to inject */
+  overlayCSS?: string;
+  createdAt?: string;
+}
+
+export interface GenerateThemeRequest {
+  /** Natural language description of the desired theme */
+  description: string;
 }
 
 export interface ErrorResponse {
   error: string;
+}
+
+export interface SuccessResponse {
+  success: boolean;
 }
